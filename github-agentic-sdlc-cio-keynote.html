@@ -2002,8 +2002,8 @@ body.editing-active [data-editable="true"] {
 
                     <div class="title-section reveal d1">
                         <h2 class="slide-title" data-edit-revision="seven-layer">基于 GitHub 的 <span>七层核心平台架构全景图</span></h2>
-                        <div class="slide-subtitle" data-edit-revision="seven-layer">
-                            2.1 统一上下文 → 2.2 记忆与检索，<br>2.3 <strong>Harness</strong> 组织异步团队与开放生态。
+                        <div class="slide-subtitle" data-edit-revision="harness-orchestration">
+                            2.1 统一上下文 → 2.2 记忆与检索，<br>2.3 <strong>Harness</strong>：Agent 编排和开放生态。
                         </div>
                     </div>
 
@@ -2050,7 +2050,7 @@ body.editing-active [data-editable="true"] {
                             <div class="platform-layer-row" style="background: var(--slide-bg);">
                                 <div class="step-num">2.3</div>
                                 <div class="platform-layer-copy">
-                                    <div class="platform-layer-title">Harness 层：异步 Agent 团队和开放生态</div>
+                                    <div class="platform-layer-title">Harness 层：Agent 编排和开放生态</div>
                                     <div class="platform-layer-desc">多端协作与隔离工位 · 工程指令 · Agent / 模型 / MCP / SDK</div>
                                 </div>
                             </div>
@@ -2084,7 +2084,7 @@ body.editing-active [data-editable="true"] {
                                 <div class="float-title" data-edit-revision="seven-layer" style="font-size: 27px; margin-bottom: 18px;">七层协同：从工程证据到质量闭环</div>
                                 <div class="tag-list" style="gap: 16px;">
                                     <div class="tag-item" data-edit-revision="seven-layer"><strong>2.2 记忆与检索：</strong>复用经验，找到有权限的相关代码</div>
-                                    <div class="tag-item" data-edit-revision="seven-layer"><strong>2.3 Harness：</strong>组织团队，连接模型、工具与环境</div>
+                                    <div class="tag-item" data-edit-revision="harness-orchestration"><strong>2.3 Harness：</strong>编排 Agent，连接模型、工具与环境</div>
                                     <div class="tag-item" data-edit-revision="seven-layer"><strong>2.7 质量评估：</strong>Foundry 衡量回答与工具调用质量</div>
                                 </div>
                             </div>
@@ -2323,18 +2323,27 @@ body.editing-active [data-editable="true"] {
                     <div class="reveal d2" style="display: grid; grid-template-columns: 1020px 704px; gap: 28px; height: 600px;">
                         <div class="float-card" style="justify-content: space-between;">
                             <div class="card-top">
-                                <span class="badge">4-STAGE MATURITY CURVE · 四阶能力演进</span>
+                                <span class="badge">5-STAGE MATURITY CURVE · 五阶能力演进</span>
                                 <span style="font-family: var(--font-mono); font-size: 13px; color: var(--sky);">INNER LOOP → OUTER LOOP</span>
                             </div>
 
-                            <div style="display: flex; flex-direction: column; gap: 14px;">
+                            <div class="agent-maturity-steps" style="display: flex; flex-direction: column; gap: 12px;">
                                 <div style="background: var(--navy); color: #FFFFFF; border-radius: 14px; padding: 18px 22px; display: grid; grid-template-columns: 225px 1fr 185px; align-items: center; gap: 16px; border: 2px solid #2DD4BF;">
                                     <div>
-                                        <div style="font-family: var(--font-mono); font-size: 11.5px; color: #2DD4BF; font-weight: 700;">STAGE 04 · CLOUD</div>
+                                        <div style="font-family: var(--font-mono); font-size: 11.5px; color: #2DD4BF; font-weight: 700;">STAGE 05 · CLOUD</div>
                                         <div style="font-size: 20px; font-weight: 900;">Cloud Agent</div>
                                     </div>
                                     <div style="font-size: 17.5px; color: #E2E8F0;"><strong>Issue 直达 PR：</strong>云端沙箱编码、跑 CI、自审后交 PR</div>
                                     <span class="badge badge-teal" style="justify-content: center;">云端虚拟队友</span>
+                                </div>
+
+                                <div style="background: var(--teal-soft); border: 1.5px solid var(--teal); border-radius: 14px; padding: 14px 22px; display: grid; grid-template-columns: 285px 1fr 170px; align-items: center; gap: 16px; width: 97%;">
+                                    <div>
+                                        <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--teal); font-weight: 700;">STAGE 04 · MULTI-HARNESS</div>
+                                        <div style="font-size: 18.5px; font-weight: 800; color: var(--navy);">Copilot · Claude · Codex</div>
+                                    </div>
+                                    <div style="font-size: 19px; font-weight: 800; color: var(--navy);">多 Harness Agent 编排</div>
+                                    <span class="badge badge-teal" style="background: #FFF; justify-content: center;">跨 Harness 协作</span>
                                 </div>
 
                                 <div style="background: var(--sky-soft); border: 1.5px solid var(--sky); border-radius: 14px; padding: 17px 22px; display: grid; grid-template-columns: 225px 1fr 185px; align-items: center; gap: 16px; width: 94%;">
