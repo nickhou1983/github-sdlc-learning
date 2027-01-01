@@ -46,6 +46,8 @@ GitHub 可以在统一工作系统中连接：
 
 > **让 Agent 在企业身份、权限和策略边界内，获得完成当前任务所需的可信上下文。**
 
+同类库存故障再次出现时，Agent 如何找到上次的修复依据，又如何判断旧经验是否仍然适用？[附录 G · GitHub Intelligence](#github-intelligence) 用一次重复回补说明团队怎样记住经验、找到证据、反思遗漏，再把验证过的做法固化到工程流程中。
+
 ---
 
 ## 2.2 从个人助手升级为异步 Agent 团队
@@ -499,3 +501,164 @@ Agent 不只给出建议，还可以实际执行并交付工程产物。
 > **GitHub Agentic SDLC 的价值，不是让 AI 生成更多代码，而是把需求、Agent、代码、验证、安全、发布和运营连接成一个可并行、可治理、可度量的持续交付系统。**
 
 真正的组织级转型，是将 GitHub 从代码托管平台升级为人类开发者与 AI Agent 共同工作的软件工程操作系统。
+
+---
+
+<a name="github-intelligence" id="github-intelligence"></a>
+
+# 附录 G · GitHub Intelligence 如何让团队复用工程经验
+
+接着第 4 章的订单取消案例。某商品原有 10 件可售库存，用户预占 2 件后剩下 8 件。取消通知几乎同时到达两次，库存变成了 12 件。**团队上次已加了消息去重逻辑，为什么这次库存仍多出了 2 件？**
+
+GitHub 在 [2026 年 10 月 28 日的发布说明](https://github.blog/changelog/2026-10-28-github-intelligence-puts-your-code-context-and-history-to-work/) 中，将 GitHub Intelligence 定义为基于 GitHub 工程数据及其关联关系的上下文与学习层。本文的六层结构把这部分内容放在第 2.1 节“统一的软件工程上下文”。[七层演讲版第 10 页](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-10) 将其单列为 **L2 · GitHub Intelligence — 工程记忆、检索与持续学习层**。下文的 L1–L7 沿用演讲版分工。
+
+**记住、找到、反思**对应 GitHub 提供的三项能力。**固化**是对企业团队的实践建议。团队负责确认适用范围、评审变更，并把关键要求纳入自动化验证。
+
+| 讲解要点 | 能力或工程载体 | 解决的问题 | 库存回补示例 |
+|---|---|---|---|
+| **记住 Remember** | Copilot Memory | 上次如何识别重复消息？ | 通过仓库记忆找回按事件 ID 去重的实现和测试引用，核实当前分支是否沿用。 |
+| **找到 Retrieve** | Code Search | 为什么旧规则漏掉了这次重试？ | 跨有权访问的仓库追踪发布与消费逻辑。重试时事件 ID 从 E17 变为 E18，两条消息都指向预占单 R42。 |
+| **反思 Reflect** | Copilot Dreaming | 为什么评审时总要提醒补测？ | 后台整理会话和评审反馈，识别“只测了同一事件 ID”的遗漏，可建议更新已有工程指导。 |
+| **固化 Institutionalize** | Instructions、Skills、Tests | 下一次改动怎样自动发现同类问题？ | 用指令规定整笔预占只允许释放一次，用技能保存两组重放步骤，用测试验证 30 秒内库存恢复到 10 件且只新增一笔有效流水。 |
+
+从这次案例可以看出，**持续学习的成果要能被下一个任务验证**。即使下一次会话没有选中这条记忆，团队仍可通过合并前的必需检查发现重复回补。
+
+## G.1 用同一笔订单走完七层
+
+下图展示团队如何在交付流程中使用三项能力。箭头表示工程信息如何流转，具体操作仍需满足各功能的权限和启用条件。
+
+```mermaid
+flowchart TD
+    A["L1 · 关联工单、历史 PR 和当前代码"] --> B["Memory · 上次按什么标识去重？"]
+    A --> C["Code Search · 重试会更换标识吗？"]
+    B --> D["L3 · Harness 安排修复与独立验证"]
+    C --> D
+    D --> E["L4 · 隔离环境中复现问题"]
+    E --> F["L5 · 自动化测试对比库存和流水"]
+    F --> G{"L7 · 验收与放行"}
+    G -->|未通过| D
+    G -->|获批| H["L6 · 灰度发布与对账"]
+    H -->|异常写回工单| A
+    D -.->|符合条件的会话| I["Dreaming · 整理记忆与指导"]
+    I -.->|更新仓库记忆| B
+    I -.->|指令变更经 PR 合并| A
+```
+
+图中的 Memory、Code Search 和 Dreaming 共同承担 L2 的职责。Memory 可独立使用，Dreaming 需要相应范围的 Memory 已启用。团队可以用[演讲版的五步案例](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-56)逐项对照下面的证据。
+
+以下数字、仓库和代码均为示例。为便于验证，假设每笔预占只允许一次全量释放，部分取消另有业务规则。
+
+| 层级 | 需要完成的工作 | 可以复核的证据 |
+|---|---|---|
+| L1 统一工程上下文 | 从 Issue 取回验收条件，关联历史修复 PR、脱敏事件与日志 | 同一预占单的两次取消，要求 30 秒内库存从 8 恢复到 10 |
+| L2 工程记忆、检索与持续学习层 | 找回去重规则，跨仓核对重试逻辑，根据评审反馈改进指导 | 旧实现按事件 ID 去重，重试后事件 ID 改变，预占单号不变 |
+| L3 Agent Harness | 分派根因核对、修复和测试任务，要求分别给出代码引用和验收依据 | 修复计划、待核实假设、测试矩阵 |
+| L4 运行环境 | 用固定版本和脱敏数据复现竞态，限制网络与凭据 | 受测提交、镜像版本、测试数据和操作日志 |
+| L5 工程自动化 | 对同一预占单分别重放相同及不同事件 ID 的并发请求 | 旧实现能复现 12 件，修复后均为 10 件，且只有一笔有效回补流水 |
+| L6 生产发布与运维 | 在获批范围内灰度发布，监控重复回补、库存差异和延迟 | 部署版本、告警和对账记录 |
+| L7 评估与治理 | 在合并和发布前核对证据与权限，发布后复核异常 | 任一关键用例重复回补都阻止放行，保留审核决定 |
+
+本例可在同一事务中以预占单号约束唯一释放记录，并在首次写入成功时更新库存。评审时还要检查事务回滚、超时重试、不同预占单互不干扰。**一条记忆可以帮助定位缺陷，修复是否成立要看当前版本的测试与流水。**
+
+## G.2 Memory 怎样判断一条经验还能不能用
+
+[Copilot Memory](https://docs.github.com/en/copilot/concepts/prompting-and-context/copilot-memory) 面向付费 Copilot 计划，具体可用性还取决于客户端、权限和策略。
+
+| 产品中的记忆类型 | 适用范围 | 例子 |
+|---|---|---|
+| 仓库级事实 | 属于单个仓库，符合条件的协作者可复用。创建需要仓库写入权限，派生仓库不会继承 | 库存释放在同一事务内更新流水和余额，引用对应代码 |
+| 用户级偏好 | 可随用户跨项目使用。企业托管计划还受当前计费主体和管理员策略约束 | 提交前先汇总测试结果，说明尚未验证的场景 |
+
+**记忆从发现到淘汰会经过四个环节。**
+
+1. **记录。** Copilot 可以从工作中提取长期有用的事实。也可以明确告诉它“请为当前仓库记住，重复取消测试应同时核对库存和流水”。提出请求后，Copilot 仍会判断是否保存。
+2. **选择。** 每次只选取部分相关记忆加入上下文。仓库事实可附文件和行号，用户偏好可引用原话。
+3. **核实。** 使用仓库事实前，Copilot 会对照当前分支判断引用是否依然支持该事实。旧 PR 甚至可能从未合并，关键结论需要人工或独立测试复核。
+4. **强化或淘汰。** 验证通过的记忆可获正向投票，提高后续入选机会。过时内容可被降权，低于阈值后停止使用。默认保留期为 90 天，从创建或上次正向投票起算，单纯读取不会续期。组织或企业可把仓库事实的期限设为 7–180 天。内部票数不对外展示。
+
+### Foundry Memory 的三类长期记忆
+
+企业使用 Microsoft Foundry Agent Service 构建自己的 Agent 时，可以通过 [Foundry Memory（公开预览）](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory#memory-types) 跨会话复用三类信息。它与 GitHub Copilot Memory 分别配置。上文的仓库事实和个人偏好属于 Copilot Memory。
+
+假设工程师新开会话，只说了一句 **“接着上次，按老办法复测。”** [演讲版第 11 页](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-11) 用这条请求说明三类记忆如何配合。
+
+| 记忆类型 | 保存什么 | 何时检索 | 库存回补示例 |
+|---|---|---|---|
+| **用户记忆**（User profile memory） | 长期稳定的用户偏好和个人背景 | 会话开始时优先读取 | 工程师习惯看中文报告，先看结论，再看预期值与实测值的对照表。 |
+| **会话汇总记忆**（Chat summary memory） | 从过去的对话中提炼的主题、已有结论与待办事项 | 每轮根据当前消息查找相关摘要 | 上次发现事件 E17 和 E18 都指向预占单 R42。旧版库存从 8 件升到 12 件，修复后还需复测。 |
+| **流程记忆**（Procedural memory） | 从以往交互中归纳出的可复用操作步骤 | 再次处理同类任务时取回并核对 | 分别重放事件 ID 相同和不同的两组请求。每组都应在 30 秒内恢复到 10 件，且只新增一笔有效流水。 |
+
+会话汇总帮助定位上次的问题，流程记忆提供复测方法。判断本次修复能否通过验收，仍要核对当前提交、测试报告和库存流水。具体配置与检索方式见 [Microsoft Learn · 创建和使用 Foundry Memory](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/memory-usage)。
+
+## G.3 代码检索如何补全跨仓证据
+
+**仓库记忆按仓库隔离，搜索可以跨越有权访问的仓库。** 排查时先确定信息缺口，再选择查询方式。以下 `contoso` 为示例组织。
+
+| 方式 | 示例 | 想确认的事实 |
+|---|---|---|
+| 精确文本 | `org:contoso "OrderCancelledEvent"` | 哪些服务生产或消费取消事件 |
+| 正则表达式 | `org:contoso /retry(Order\|Cancellation)/` | 哪些重试函数可能重新生成事件 |
+| 符号定义 | `org:contoso symbol:releaseInventory` | 释放函数在哪里定义，再沿引用查找调用点 |
+| Copilot 语义检索 | “请找出重试时重新生成事件标识的实现，并列出文件和调用方。” | 即使变量或函数名称不同，也能找到候选实现 |
+
+[GitHub 网页代码搜索](https://docs.github.com/en/search-github/github-code-search/about-github-code-search) 只搜索默认分支，生成文件、超大文件等可能未被收录。支持的 Copilot 客户端可利用[语义代码索引](https://docs.github.com/en/copilot/concepts/prompting-and-context/repository-indexing)按意图查找实现。搜索无结果时，应检查权限、索引覆盖和目标分支，再用本地代码与运行日志核实。
+
+从架构上看，**RAG** 先检索相关材料，再交给模型生成回答。**GraphRAG** 进一步组织实体及关系，适合追踪跨服务依赖。GitHub Intelligence 在工程检索之外还提供记忆和后台整理。官方提到 GitHub 数据之间的关联，尚不足以推断内部使用特定图数据库、向量库或 GraphRAG 算法。
+
+若验收时限只记录在外部工单系统中，团队还需通过已授权的连接器或 MCP 工具读取原始条目，保留链接、版本和负责人。代码搜索能找到超时配置，却无法代替产品负责人确认业务要求。
+
+## G.4 Dreaming 怎样把评审意见带到下一次开发
+
+假设数次 PR 评审都指出“只测了相同事件 ID，漏掉重试生成新 ID”。开启 [Copilot Dreaming](https://docs.github.com/en/copilot/concepts/prompting-and-context/copilot-dreaming) 后，后台任务可以整理相关反馈，更新供后续任务使用的上下文，底层模型权重保持不变。即使关闭 Dreaming，Memory 仍可在正常会话中工作。
+
+| 后台任务 | 可使用的信息 | 结果与审批方式 |
+|---|---|---|
+| 个人记忆整理 | 符合条件的个人会话、已有偏好 | 自动增删或修订个人记忆 |
+| 仓库定制 | 会话、代码、仓库记忆和已有指导 | 可自动更新仓库记忆。修改已入库的指令或 Skill 需提交 PR，合并后生效 |
+| 代码评审定制 | 已合并 PR 的评审反馈和当前代码 | 可直接更新 Copilot Code Review 内部指导，无须修改仓库文件 |
+
+例如，团队可以评审对 `.github/copilot-instructions.md` 的以下建议，把重放步骤写入 `.github/skills/` 下的技能，并将关键断言加入 CI 必需检查。
+
+> 修改库存释放逻辑时，请对同一笔预占并发发送两次取消通知。分别覆盖相同事件 ID 和不同事件 ID，核对 30 秒内的最终库存、有效流水数和事务失败后的重试结果。
+
+仓库定制还可以检查已经纳入版本控制的 `.github/instructions/**`、`.github/agents/**`、`AGENTS.md`、`CLAUDE.md`、`GEMINI.md` 和 `REVIEW.md`。哪些文件会得到修改建议、哪些指令会在任务中生效，取决于已有文件、分析结果和客户端支持。
+
+在这套分工中，**记忆提示风险，指令写明约定，技能描述步骤，测试执行断言**。
+
+## G.5 如何在一个仓库里试点
+
+1. **明确可用范围。** 在 [Copilot Features](https://github.com/settings/copilot/features) 选择用户记忆、仓库记忆、两者或全部关闭。管理员可分别控制两类记忆，个人选项不能越过组织限制。在[个人记忆页](https://github.com/settings/copilot/memory)或仓库设置中可检查并删除有权限管理的记忆。
+2. **检查客户端。** 交互式 Copilot CLI 用 `/memory show` 检查本地开关，`/memory on` 和 `/memory off` 控制本机使用。非交互调用默认关闭，每次需显式传入 `--enable-memory`。VS Code 的 Local Agent Host 可在设置中启用 `chat.copilot.memory.enabled`。详见[个人与客户端配置](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/copilot-memory/manage-for-yourself)。
+3. **导入少量已核实的事实。** 按[官方导入格式](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/copilot-memory/create-memories)准备 JSONL，每行一条。下例仅适用于示例修复已经合并的情形。先替换仓库、文件和行号，确认引用确实支持该事实。
+
+   ```json
+   {"type":"memory","version":1,"scope":{"type":"repository","repository":{"host":"github.com","owner":"contoso","name":"inventory-service"}},"subject":"testing","fact":"并发取消测试覆盖同一预占单的相同与不同事件 ID，并核对有效流水数。","reason":"消息重试可能生成新事件 ID。","citations":[{"type":"file","path":"tests/InventoryReleaseTest.java","lineStart":42,"lineEnd":78}]}
+   ```
+
+   ```bash
+   copilot memories import memories.jsonl --dry-run
+   copilot memories import memories.jsonl
+   ```
+
+   第一条命令只验证格式。第二条会实际提交记录，需要逐条检查结果，部分失败时只重试失败行。
+
+4. **单独评估 Dreaming。** 在[组织策略](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/copilot-memory/manage-as-administrator)中选定试点仓库，检查会话同步和预算。按[初始公开预览条件](https://docs.github.com/en/copilot/concepts/prompting-and-context/copilot-dreaming#availability-and-prerequisites)，需要符合条件的付费计划及 GPT-6.1 Sol 访问权限，Copilot Pro 和配置了数据驻留的 GitHub Enterprise Cloud 暂不支持。个人和仓库记忆整理依赖会话同步，评审定制依赖 Code Review 及其预览功能。每次运行都会消耗 AI Credits，包括没有产生改动的运行。关闭功能后，已有改动仍需单独处理。
+
+## G.6 怎样判断经验复用是否有效
+
+建议选取同类任务，固定代码版本、模型、可见仓库和验收条件，先记录基线，再依次观察启用 Memory、加入检索和整理经验后的结果。以下为团队可自行采集的指标。提前标注关键证据清单，在任务记录中保存脱敏引用、评审结论、测试和用量。内部投票不可见时，按可核实的实际引用抽样，注明样本量和覆盖范围。分母为零时记为无可用样本。
+
+| 指标 | 建议统计口径 |
+|---|---|
+| 记忆准确率 | 与目标版本证据一致的记忆条数 ÷ 抽查记忆条数 |
+| 记忆利用率 | 实际采用相关记忆的任务数 ÷ 已确认有适用记忆的任务数 |
+| 过时记忆使用率 | 引用了已失效事实的任务数 ÷ 使用了记忆的任务数 |
+| 检索精确率 | 返回结果中经确认相关的条数 ÷ 返回结果总条数 |
+| 检索召回率 | 检索命中的清单证据数 ÷ 预先标注的必要证据总数 |
+| 同类缺陷复发率 | 观察期内同一根因复发的缺陷数 ÷ 已修复且观察期完整的缺陷数 |
+| 评审意见重复率 | 重复指出既有规范问题的意见数 ÷ 有效评审意见总数 |
+| Dreaming 建议采纳率 | 已合并的 Dreaming PR 数 ÷ 已有最终处理结果的 Dreaming PR 数 |
+| 每个成功任务的成本 | 试点总用量 ÷ 验收通过的任务数。分别报告上下文 Token 和 AI Credits，纳入失败尝试与可归属的后台用量 |
+| 历史知识复用率 | 能追溯到既有测试、技能或历史修复并通过验收的任务数 ÷ 存在可复用经验的已验收任务数 |
+
+GitHub 在发布说明中报告，公开预览期间抽查的、实际使用了 Memory 的 Copilot CLI 会话中，**93%** 更好地遵循了开发者偏好，**42%** 显示出与记忆相关的工作流程效率改善。两项比例描述这些会话中观察到改善的占比，无法据此推算企业整体节省的工时。
