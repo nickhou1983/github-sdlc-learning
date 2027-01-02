@@ -510,7 +510,7 @@ Agent 不只给出建议，还可以实际执行并交付工程产物。
 
 接着第 4 章的订单取消案例。某商品原有 10 件可售库存，用户预占 2 件后剩下 8 件。取消通知几乎同时到达两次，库存变成了 12 件。**团队上次已加了消息去重逻辑，为什么这次库存仍多出了 2 件？**
 
-GitHub 在 [2026 年 10 月 28 日的发布说明](https://github.blog/changelog/2026-10-28-github-intelligence-puts-your-code-context-and-history-to-work/) 中，将 GitHub Intelligence 定义为基于 GitHub 工程数据及其关联关系的上下文与学习层。本文的六层结构把这部分内容放在第 2.1 节“统一的软件工程上下文”。[七层演讲版第 10 页](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-10) 将其单列为 **L2 · GitHub Intelligence — 工程记忆、检索与持续学习层**。下文的 L1–L7 沿用演讲版分工。
+GitHub 在 [2026 年 10 月 28 日的发布说明](https://github.blog/changelog/2026-10-28-github-intelligence-puts-your-code-context-and-history-to-work/) 中，将 GitHub Intelligence 定义为基于 GitHub 工程数据及其关联关系的上下文与学习层。本文的六层结构把这部分内容放在第 2.1 节“统一的软件工程上下文”。[七层演讲版第 11 页](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-11) 将其单列为 **L2 · GitHub Intelligence — 工程记忆、检索与持续学习层**。下文的 L1–L7 沿用演讲版分工。
 
 **记住、找到、反思**对应 GitHub 提供的三项能力。**固化**是对企业团队的实践建议。团队负责确认适用范围、评审变更，并把关键要求纳入自动化验证。
 
@@ -544,7 +544,7 @@ flowchart TD
     I -.->|指令变更经 PR 合并| A
 ```
 
-图中的 Memory、Code Search 和 Dreaming 共同承担 L2 的职责。Memory 可独立使用，Dreaming 需要相应范围的 Memory 已启用。团队可以用[演讲版的五步案例](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-56)逐项对照下面的证据。
+图中的 Memory、Code Search 和 Dreaming 共同承担 L2 的职责。Memory 可独立使用，Dreaming 需要相应范围的 Memory 已启用。团队可以用[演讲版的五步案例](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-57)逐项对照下面的证据。
 
 以下数字、仓库和代码均为示例。为便于验证，假设每笔预占只允许一次全量释放，部分取消另有业务规则。
 
@@ -580,7 +580,7 @@ flowchart TD
 
 企业使用 Microsoft Foundry Agent Service 构建自己的 Agent 时，可以通过 [Foundry Memory（公开预览）](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory#memory-types) 跨会话复用三类信息。它与 GitHub Copilot Memory 分别配置。上文的仓库事实和个人偏好属于 Copilot Memory。
 
-假设工程师新开会话，只说了一句 **“接着上次，按老办法复测。”** [演讲版第 11 页](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-11) 用这条请求说明三类记忆如何配合。
+假设工程师新开会话，只说了一句 **“接着上次，按老办法复测。”** [演讲版第 12 页](https://nickhou1983.github.io/github-sdlc-learning/github-agentic-sdlc-cio-keynote.html#slide-12) 用这条请求说明三类记忆如何配合。
 
 | 记忆类型 | 保存什么 | 何时检索 | 库存回补示例 |
 |---|---|---|---|
